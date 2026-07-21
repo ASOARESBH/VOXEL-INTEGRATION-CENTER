@@ -1,0 +1,48 @@
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.env.local
+.env.*.local
+
+# Dependencies
+vendor/
+node_modules/
+composer.lock
+package-lock.json
+yarn.lock
+
+# Environment
+.env
+.env.example.local
+
+# Logs
+*.log
+logs/
+storage/logs/
+
+# Cache
+.cache/
+cache/
+tmp/
+
+# Build
+dist/
+build/
+out/
+
+# Testing
+coverage/
+.phpunit.result.cache
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Project specific
+storage/
+public/uploads/
+database/data/
