@@ -1,0 +1,401 @@
+# ============================================================
+# Kong Configuration — VOXEL Integration Center API Gateway
+# ============================================================
+# Configuração declarativa do Kong para gerenciar serviços,
+# rotas, plugins e políticas de segurança do ecossistema VOXEL.
+
+_format_version: "3.0"
+_transform: true
+
+# ============================================================
+# Serviços (Upstream Services)
+# ============================================================
+services:
+  # VOXEL Integration Center (Auth Service)
+  - name: voxel-auth
+    url: http://localhost:8000
+    protocol: http
+    host: localhost
+    port: 8000
+    path: /auth
+    connect_timeout: 5000
+    send_timeout: 60000
+    read_timeout: 60000
+    retries: 3
+    tags:
+      - voxel
+      - auth
+      - core
+
+  # VOXEL PACS (DICOM Server)
+  - name: voxel-pacs
+    url: http://pacs:8080
+    protocol: http
+    host: pacs
+    port: 8080
+    path: /api/pacs
+    connect_timeout: 10000
+    send_timeout: 120000
+    read_timeout: 120000
+    retries: 2
+    tags:
+      - voxel
+      - pacs
+      - dicom
+
+  # VOXEL Copilot (AI Laudos)
+  - name: voxel-copilot
+    url: http://copilot:8080
+    protocol: http
+    host: copilot
+    port: 8080
+    path: /api/copilot
+    connect_timeout: 10000
+    send_timeout: 120000
+    read_timeout: 120000
+    retries: 2
+    tags:
+      - voxel
+      - copilot
+      - ai
+
+  # ERP InLaudo (Gestão Empresarial)
+  - name: erp-inlaudo
+    url: http://erp:8080
+    protocol: http
+    host: erp
+    port: 8080
+    path: /api/erp
+    connect_timeout: 10000
+    send_timeout: 120000
+    read_timeout: 120000
+    retries: 2
+    tags:
+      - voxel
+      - erp
+      - management
+
+# ============================================================
+# Rotas (Routes)
+# ============================================================
+routes:
+  # ============================================================
+  # Auth Service Routes
+  # ============================================================
+  - name: auth-login
+    service: voxel-auth
+    paths:
+      - /auth/login
+    methods:
+      - POST
+    strip_path: false
+    preserve_host: false
+    tags:
+      - auth
+      - public
+
+  - name: auth-refresh
+    service: voxel-auth
+    paths:
+      - /auth/refresh
+    methods:
+      - POST
+    strip_path: false
+    preserve_host: false
+    tags:
+      - auth
+      - public
+
+  - name: auth-logout
+    service: voxel-auth
+    paths:
+      - /auth/logout
+    methods:
+      - POST
+    strip_path: false
+    preserve_host: false
+    tags:
+      - auth
+      - protected
+
+  - name: auth-validate
+    service: voxel-auth
+    paths:
+      - /auth/validate
+    methods:
+      - GET
+    strip_path: false
+    preserve_host: false
+    tags:
+      - auth
+      - protected
+
+  - name: auth-me
+    service: voxel-auth
+    paths:
+      - /auth/me
+    methods:
+      - GET
+    strip_path: false
+    preserve_host: false
+    tags:
+      - auth
+      - protected
+
+  # ============================================================
+  # PACS Routes
+  # ============================================================
+  - name: pacs-worklist
+    service: voxel-pacs
+    paths:
+      - /api/pacs/worklist
+    methods:
+      - GET
+      - POST
+    strip_path: false
+    preserve_host: false
+    tags:
+      - pacs
+      - protected
+
+  - name: pacs-studies
+    service: voxel-pacs
+    paths:
+      - /api/pacs/studies
+    methods:
+      - GET
+      - POST
+    strip_path: false
+    preserve_host: false
+    tags:
+      - pacs
+      - protected
+
+  - name: pacs-dicom
+    service: voxel-pacs
+    paths:
+      - /api/pacs/dicom
+    methods:
+      - GET
+      - POST
+    strip_path: false
+    preserve_host: false
+    tags:
+      - pacs
+      - protected
+
+  # ============================================================
+  # Copilot Routes
+  # ============================================================
+  - name: copilot-laudos
+    service: voxel-copilot
+    paths:
+      - /api/copilot/laudos
+    methods:
+      - GET
+      - POST
+      - PUT
+    strip_path: false
+    preserve_host: false
+    tags:
+      - copilot
+      - protected
+
+  - name: copilot-analysis
+    service: voxel-copilot
+    paths:
+      - /api/copilot/analysis
+    methods:
+      - POST
+    strip_path: false
+    preserve_host: false
+    tags:
+      - copilot
+      - protected
+
+  - name: copilot-templates
+    service: voxel-copilot
+    paths:
+      - /api/copilot/templates
+    methods:
+      - GET
+    strip_path: false
+    preserve_host: false
+    tags:
+      - copilot
+      - protected
+
+  # ============================================================
+  # ERP Routes
+  # ============================================================
+  - name: erp-users
+    service: erp-inlaudo
+    paths:
+      - /api/erp/users
+    methods:
+      - GET
+      - POST
+      - PUT
+      - DELETE
+    strip_path: false
+    preserve_host: false
+    tags:
+      - erp
+      - protected
+
+  - name: erp-clients
+    service: erp-inlaudo
+    paths:
+      - /api/erp/clients
+    methods:
+      - GET
+      - POST
+      - PUT
+    strip_path: false
+    preserve_host: false
+    tags:
+      - erp
+      - protected
+
+  - name: erp-billing
+    service: erp-inlaudo
+    paths:
+      - /api/erp/billing
+    methods:
+      - GET
+      - POST
+    strip_path: false
+    preserve_host: false
+    tags:
+      - erp
+      - protected
+
+# ============================================================
+# Plugins Globais
+# ============================================================
+plugins:
+  # ============================================================
+  # Request ID / Correlation ID
+  # ============================================================
+  - name: request-id
+    config:
+      header_name: X-Correlation-ID
+      generator: uuid#counter
+      echo_downstream: true
+
+  # ============================================================
+  # Logging
+  # ============================================================
+  - name: http-log
+    config:
+      http_endpoint: http://localhost:8000/logs/ingest
+      method: POST
+      timeout: 10000
+      keepalive: 60000
+      flush_timeout: 2
+      retry_count: 3
+
+  # ============================================================
+  # CORS
+  # ============================================================
+  - name: cors
+    config:
+      origins:
+        - "*"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      headers:
+        - Accept
+        - Accept-Version
+        - Content-Length
+        - Content-MD5
+        - Content-Type
+        - Date
+        - X-Auth-Token
+        - X-Correlation-ID
+        - Authorization
+      exposed_headers:
+        - X-Auth-Token
+        - X-Correlation-ID
+      credentials: true
+      max_age: 3600
+
+  # ============================================================
+  # Rate Limiting Global
+  # ============================================================
+  - name: rate-limiting
+    config:
+      minute: 10000
+      hour: 100000
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_database: 1
+
+  # ============================================================
+  # Prometheus Metrics
+  # ============================================================
+  - name: prometheus
+    config:
+      metrics:
+        - request_count
+        - request_size
+        - response_size
+        - latency
+        - upstream_latency
+        - kong_latency
+        - status_count
+
+# ============================================================
+# Consumers (Aplicações)
+# ============================================================
+consumers:
+  # VOXEL PACS
+  - username: pacs-client
+    tags:
+      - pacs
+      - system
+
+  # VOXEL Copilot
+  - username: copilot-client
+    tags:
+      - copilot
+      - system
+
+  # ERP InLaudo
+  - username: erp-client
+    tags:
+      - erp
+      - system
+
+# ============================================================
+# Upstreams (Load Balancing)
+# ============================================================
+upstreams:
+  - name: voxel-auth-upstream
+    algorithm: round_robin
+    targets:
+      - target: localhost:8000
+        weight: 100
+
+  - name: voxel-pacs-upstream
+    algorithm: round_robin
+    targets:
+      - target: pacs:8080
+        weight: 100
+
+  - name: voxel-copilot-upstream
+    algorithm: round_robin
+    targets:
+      - target: copilot:8080
+        weight: 100
+
+  - name: erp-inlaudo-upstream
+    algorithm: round_robin
+    targets:
+      - target: erp:8080
+        weight: 100
