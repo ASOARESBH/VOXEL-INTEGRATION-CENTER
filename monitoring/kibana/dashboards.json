@@ -1,0 +1,398 @@
+{
+  "version": "8.0.0",
+  "objects": [
+    {
+      "type": "dashboard",
+      "id": "voxel-logs-overview",
+      "attributes": {
+        "title": "VOXEL Logs — Overview",
+        "description": "Dashboard de visão geral dos logs do VOXEL Integration Center",
+        "panels": [
+          {
+            "version": "8.0.0",
+            "gridData": {
+              "x": 0,
+              "y": 0,
+              "w": 24,
+              "h": 15
+            },
+            "type": "visualization",
+            "embeddableConfig": {},
+            "panelIndex": "1",
+            "embeddableConfig": {
+              "vis": {
+                "colors": {
+                  "DEBUG": "#6092C0",
+                  "INFO": "#629E51",
+                  "WARNING": "#EAB839",
+                  "ERROR": "#E24D42",
+                  "CRITICAL": "#890F02"
+                }
+              }
+            },
+            "panelRefName": "panel_1"
+          },
+          {
+            "version": "8.0.0",
+            "gridData": {
+              "x": 0,
+              "y": 15,
+              "w": 12,
+              "h": 10
+            },
+            "type": "visualization",
+            "embeddableConfig": {},
+            "panelIndex": "2",
+            "panelRefName": "panel_2"
+          },
+          {
+            "version": "8.0.0",
+            "gridData": {
+              "x": 12,
+              "y": 15,
+              "w": 12,
+              "h": 10
+            },
+            "type": "visualization",
+            "embeddableConfig": {},
+            "panelIndex": "3",
+            "panelRefName": "panel_3"
+          }
+        ],
+        "timeRestore": true,
+        "timeFrom": "now-24h",
+        "timeTo": "now",
+        "refreshInterval": {
+          "pause": false,
+          "value": 10000
+        }
+      }
+    },
+    {
+      "type": "visualization",
+      "id": "voxel-logs-by-level",
+      "attributes": {
+        "title": "Logs by Level",
+        "visState": {
+          "title": "Logs by Level",
+          "type": "pie",
+          "params": {
+            "addTooltip": true,
+            "isDonut": false,
+            "legendPosition": "right"
+          },
+          "aggs": [
+            {
+              "id": "1",
+              "enabled": true,
+              "type": "count",
+              "schema": "metric",
+              "params": {}
+            },
+            {
+              "id": "2",
+              "enabled": true,
+              "type": "terms",
+              "schema": "segment",
+              "params": {
+                "field": "level",
+                "size": 10,
+                "order": "desc",
+                "orderBy": "1"
+              }
+            }
+          ]
+        },
+        "kibanaSavedObjectMeta": {
+          "searchSourceJSON": {
+            "index": "voxel-logs-*",
+            "query": {
+              "match_all": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "visualization",
+      "id": "voxel-logs-timeline",
+      "attributes": {
+        "title": "Logs Timeline",
+        "visState": {
+          "title": "Logs Timeline",
+          "type": "line",
+          "params": {
+            "addTooltip": true,
+            "grid": {
+              "categoryLines": false,
+              "valueAxis": "ValueAxis-1"
+            },
+            "categoryAxes": [
+              {
+                "id": "CategoryAxis-1",
+                "type": "category",
+                "position": "bottom",
+                "show": true,
+                "style": {},
+                "scale": {
+                  "type": "linear"
+                },
+                "labels": {
+                  "show": true,
+                  "truncate": 100
+                },
+                "title": {}
+              }
+            ],
+            "valueAxes": [
+              {
+                "id": "ValueAxis-1",
+                "name": "LeftAxis-1",
+                "type": "value",
+                "position": "left",
+                "show": true,
+                "style": {},
+                "scale": {
+                  "type": "linear",
+                  "mode": "normal"
+                },
+                "labels": {
+                  "show": true,
+                  "truncate": 100
+                },
+                "title": {
+                  "text": "Count"
+                }
+              }
+            ],
+            "seriesParams": [
+              {
+                "show": true,
+                "type": "line",
+                "interpolate": "linear",
+                "valueAxis": "ValueAxis-1",
+                "drawLinesBetweenPoints": true,
+                "lineWidth": 2
+              }
+            ]
+          },
+          "aggs": [
+            {
+              "id": "1",
+              "enabled": true,
+              "type": "count",
+              "schema": "metric",
+              "params": {}
+            },
+            {
+              "id": "2",
+              "enabled": true,
+              "type": "date_histogram",
+              "schema": "segment",
+              "params": {
+                "field": "@timestamp",
+                "interval": "auto",
+                "customInterval": "2h",
+                "min_doc_count": 1,
+                "extended_bounds": {}
+              }
+            }
+          ]
+        },
+        "kibanaSavedObjectMeta": {
+          "searchSourceJSON": {
+            "index": "voxel-logs-*",
+            "query": {
+              "match_all": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "visualization",
+      "id": "voxel-slow-queries",
+      "attributes": {
+        "title": "Slow Queries (>1s)",
+        "visState": {
+          "title": "Slow Queries",
+          "type": "table",
+          "params": {
+            "perPage": 10,
+            "showPartialRows": false,
+            "showMeticsAtAllLevels": false,
+            "showTotal": false,
+            "totalFunc": "sum",
+            "percentageCol": ""
+          },
+          "aggs": [
+            {
+              "id": "1",
+              "enabled": true,
+              "type": "count",
+              "schema": "metric",
+              "params": {}
+            },
+            {
+              "id": "2",
+              "enabled": true,
+              "type": "terms",
+              "schema": "bucket",
+              "params": {
+                "field": "request_uri.keyword",
+                "size": 20,
+                "order": "desc",
+                "orderBy": "1"
+              }
+            },
+            {
+              "id": "3",
+              "enabled": true,
+              "type": "avg",
+              "schema": "metric",
+              "params": {
+                "field": "duration_ms"
+              }
+            }
+          ]
+        },
+        "kibanaSavedObjectMeta": {
+          "searchSourceJSON": {
+            "index": "voxel-logs-*",
+            "query": {
+              "range": {
+                "duration_ms": {
+                  "gte": 1000
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "search",
+      "id": "voxel-logs-errors",
+      "attributes": {
+        "title": "Errors & Critical Logs",
+        "description": "Todos os logs de erro e críticos",
+        "hits": 0,
+        "columns": [
+          "@timestamp",
+          "level",
+          "message",
+          "user_id",
+          "tenant_id",
+          "correlation_id",
+          "duration_ms"
+        ],
+        "sort": [
+          [
+            "@timestamp",
+            "desc"
+          ]
+        ],
+        "version": 1,
+        "kibanaSavedObjectMeta": {
+          "searchSourceJSON": {
+            "index": "voxel-logs-*",
+            "highlightAll": true,
+            "version": true,
+            "query": {
+              "bool": {
+                "must": [
+                  {
+                    "terms": {
+                      "level": [
+                        "ERROR",
+                        "CRITICAL",
+                        "ALERT",
+                        "EMERGENCY"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "filter": []
+          }
+        }
+      }
+    },
+    {
+      "type": "search",
+      "id": "voxel-logs-audit",
+      "attributes": {
+        "title": "Audit Logs",
+        "description": "Logs de auditoria de ações do sistema",
+        "hits": 0,
+        "columns": [
+          "@timestamp",
+          "context.action",
+          "context.entity",
+          "context.entity_id",
+          "context.status",
+          "user_id",
+          "tenant_id"
+        ],
+        "sort": [
+          [
+            "@timestamp",
+            "desc"
+          ]
+        ],
+        "version": 1,
+        "kibanaSavedObjectMeta": {
+          "searchSourceJSON": {
+            "index": "voxel-logs-*",
+            "highlightAll": true,
+            "version": true,
+            "query": {
+              "match": {
+                "context.audit": true
+              }
+            },
+            "filter": []
+          }
+        }
+      }
+    },
+    {
+      "type": "search",
+      "id": "voxel-logs-security",
+      "attributes": {
+        "title": "Security Events",
+        "description": "Eventos de segurança do sistema",
+        "hits": 0,
+        "columns": [
+          "@timestamp",
+          "context.event_type",
+          "context.severity",
+          "user_id",
+          "request_ip",
+          "correlation_id"
+        ],
+        "sort": [
+          [
+            "@timestamp",
+            "desc"
+          ]
+        ],
+        "version": 1,
+        "kibanaSavedObjectMeta": {
+          "searchSourceJSON": {
+            "index": "voxel-logs-*",
+            "highlightAll": true,
+            "version": true,
+            "query": {
+              "match": {
+                "context.security": true
+              }
+            },
+            "filter": []
+          }
+        }
+      }
+    }
+  ]
+}

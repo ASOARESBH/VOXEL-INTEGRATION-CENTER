@@ -1,0 +1,176 @@
+{
+  "index_patterns": ["voxel-logs-*"],
+  "template": {
+    "settings": {
+      "index": {
+        "number_of_shards": 1,
+        "number_of_replicas": 0,
+        "refresh_interval": "5s",
+        "codec": "best_compression",
+        "lifecycle": {
+          "name": "voxel-logs-policy",
+          "rollover_alias": "voxel-logs"
+        }
+      }
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": {
+          "type": "date",
+          "format": "strict_date_optional_time||epoch_millis"
+        },
+        "timestamp": {
+          "type": "date",
+          "format": "strict_date_optional_time||epoch_millis"
+        },
+        "correlation_id": {
+          "type": "keyword",
+          "index": true
+        },
+        "level": {
+          "type": "keyword",
+          "index": true
+        },
+        "level_priority": {
+          "type": "integer"
+        },
+        "message": {
+          "type": "text",
+          "analyzer": "standard",
+          "fields": {
+            "keyword": {
+              "type": "keyword",
+              "ignore_above": 256
+            }
+          }
+        },
+        "context": {
+          "type": "object",
+          "enabled": true,
+          "properties": {
+            "audit": {
+              "type": "boolean"
+            },
+            "security": {
+              "type": "boolean"
+            },
+            "performance": {
+              "type": "boolean"
+            },
+            "action": {
+              "type": "keyword"
+            },
+            "entity": {
+              "type": "keyword"
+            },
+            "entity_id": {
+              "type": "keyword"
+            },
+            "status": {
+              "type": "keyword"
+            },
+            "changes": {
+              "type": "object",
+              "enabled": true
+            }
+          }
+        },
+        "global_context": {
+          "type": "object",
+          "enabled": true,
+          "properties": {
+            "application": {
+              "type": "keyword"
+            },
+            "environment": {
+              "type": "keyword"
+            },
+            "hostname": {
+              "type": "keyword"
+            },
+            "php_version": {
+              "type": "keyword"
+            }
+          }
+        },
+        "user_id": {
+          "type": "keyword",
+          "index": true
+        },
+        "tenant_id": {
+          "type": "keyword",
+          "index": true
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "keyword"
+            },
+            "uri": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "type": "keyword"
+                }
+              }
+            },
+            "ip": {
+              "type": "ip"
+            },
+            "user_agent": {
+              "type": "text"
+            }
+          }
+        },
+        "request_method": {
+          "type": "keyword"
+        },
+        "request_uri": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "type": "keyword"
+            }
+          }
+        },
+        "request_ip": {
+          "type": "ip"
+        },
+        "response_status": {
+          "type": "integer"
+        },
+        "duration_ms": {
+          "type": "float"
+        },
+        "memory_usage": {
+          "type": "long"
+        },
+        "process": {
+          "type": "object",
+          "properties": {
+            "pid": {
+              "type": "integer"
+            },
+            "memory_usage": {
+              "type": "long"
+            },
+            "memory_peak": {
+              "type": "long"
+            }
+          }
+        },
+        "geoip": {
+          "type": "geo_point"
+        }
+      }
+    }
+  },
+  "composed_of": [],
+  "priority": 100,
+  "_meta": {
+    "description": "Template para logs estruturados do VOXEL Integration Center",
+    "managed": true,
+    "version": 1
+  }
+}
